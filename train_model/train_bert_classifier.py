@@ -18,24 +18,18 @@ def load_data():
     # Load CUAD dataset (labeled earlier) from data folder
     df_cuad = pd.read_csv(os.path.join("data", "legal_clauses_labeled.csv")).rename(columns={"label": "risk"})
 
-    # Load LEDGAR dataset from data folder
-    df_ledgar = pd.read_csv(os.path.join("data", "ledgar_clauses.csv"))
-
-    # Combine both datasets
-    combined_df = pd.concat([df_cuad, df_ledgar], ignore_index=True)
-
     # Drop duplicate clauses
-    combined_df.drop_duplicates(subset=["clause"], inplace=True)
+    df_cuad.drop_duplicates(subset=["clause"], inplace=True)
 
     # Shuffle the combined dataset for training robustness
-    combined_df = combined_df.sample(frac=1, random_state=42).reset_index(drop=True)
+    df_cuad = df_cuad.sample(frac=1, random_state=42).reset_index(drop=True)
 
     # Display the label distribution
     print("\n📊 Label Distribution:")
-    print(combined_df["risk"].value_counts())
+    print(df_cuad["risk"].value_counts())
 
     # Return clauses and labels as lists
-    return combined_df["clause"].tolist(), combined_df["risk"].tolist()
+    return df_cuad["clause"].tolist(), df_cuad["risk"].tolist()
     
 def train_model(X_texts, y_labels):
     """
@@ -49,22 +43,22 @@ def train_model(X_texts, y_labels):
         model: Trained SentenceTransformer model.
         clf: Trained Logistic Regression classifier.
     """
-    print("\n🧠 Loading SentenceTransformer...")
+    print("\n Loading SentenceTransformer...")
     model = SentenceTransformer('all-MiniLM-L6-v2')
 
-    print("🔍 Encoding clauses into embeddings...")
+    print(" Encoding clauses into embeddings...")
     X_vectors = model.encode(X_texts)
 
-    print("📂 Splitting dataset...")
+    print(" Splitting dataset...")
     X_train, X_test, y_train, y_test = train_test_split(X_vectors, y_labels, test_size=0.2, random_state=42)
 
-    print("🤖 Training Logistic Regression classifier...")
+    print(" Training Logistic Regression classifier...")
     clf = LogisticRegression(max_iter=1000)
     clf.fit(X_train, y_train)
 
-    print("\n✅ Model trained successfully.")
+    print("\n Model trained successfully.")
     y_pred = clf.predict(X_test)
-    print("\n📊 Evaluation Report:")
+    print("\n Evaluation Report:")
     print(classification_report(y_test, y_pred, digits=3))
 
     return model, clf
@@ -85,7 +79,7 @@ def save_model(embedding_model, classifier_model):
 
     # Save the classifier model
     joblib.dump(classifier_model, os.path.join("saved_model", "clause_classifier.pkl"))
-    print("\n✅ Models saved successfully to 'saved_model/' directory.")
+    print("\n Models saved successfully to 'saved_model/' directory.")
 
 if __name__ == "__main__":
     X_texts, y_labels = load_data()

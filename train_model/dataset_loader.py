@@ -15,13 +15,13 @@ def load_cuad_dataset(json_path):
         pd.DataFrame: DataFrame containing the extracted clauses and questions.
     """
     if not os.path.exists(json_path):
-        raise FileNotFoundError(f"❌ File not found: {json_path}")
+        raise FileNotFoundError(f" File not found: {json_path}")
 
     try:
         with open(json_path, "r", encoding="utf-8") as f:
             data = json.load(f)
     except json.JSONDecodeError:
-        raise ValueError(f"❌ Invalid JSON format in file: {json_path}")
+        raise ValueError(f" Invalid JSON format in file: {json_path}")
 
     rows = []
     for item in data["data"]:
@@ -78,7 +78,7 @@ if __name__ == "__main__":
         # Save the labeled data to CSV
         output_path = os.path.join("data", "legal_clauses_labeled.csv")
         df[["clause", "label"]].to_csv(output_path, index=False)
-        print(f"✅ File saved successfully at {output_path}")
+        print(f" File saved successfully at {output_path}")
         
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f" Error: {e}")
